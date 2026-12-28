@@ -1,358 +1,365 @@
-# EduPredict AI — Student Academic Performance Intelligence
+# Klasifikasi Tingkat Prestasi Akademik Siswa menggunakan BERT dan LSTM
 
-**EduPredict AI** adalah aplikasi web berbasis **Python** dan **Streamlit** untuk mengklasifikasikan tingkat prestasi akademik siswa ke dalam tiga kategori (*tertile*): **Rendah**, **Sedang**, dan **Tinggi**. Aplikasi ini mengimplementasikan dan mempertahankan dua model *deep learning* yang tersimpan dalam artefak produksi — **LSTM (Long Short-Term Memory)** dan **BERT (Bidirectional Encoder Representations from Transformers)** — dilengkapi analisis *Explainable AI* (XAI), perbandingan eksperimen terpisah, serta halaman *Data Signal Audit* yang transparan.
+Aplikasi web berbasis Streamlit untuk mengklasifikasikan tingkat prestasi akademik siswa ke dalam tiga kelas (`Rendah`, `Sedang`, dan `Tinggi`) menggunakan arsitektur hibrida BERT (`bert-base-uncased`) dan Bidirectional LSTM (BiLSTM), dilengkapi pembanding (*baseline*) regresi logistik.
 
----
+![Streamlit](https://img.shields.io/badge/Streamlit-App-14507A)
+![Python](https://img.shields.io/badge/Python-3.x-3776AB)
+![PyTorch](https://img.shields.io/badge/PyTorch-BERT%20%2B%20BiLSTM-EE4C2C)
+![Akurasi Uji](https://img.shields.io/badge/Akurasi%20Uji-67.35%25-14507A)
 
-## Gambaran Umum Proyek
+## Daftar Isi
 
-Prestasi akademik siswa dipengaruhi oleh berbagai faktor demografis, latar belakang pendidikan keluarga, lingkungan belajar, dan capaian akademik sebelumnya. Proyek **EduPredict AI** dibangun untuk mengeksplorasi bagaimana dua pendekatan *deep learning* yang berbeda — jaringan rekuren (**LSTM**) dan model bahasa berbasis Transformer (**BERT**) — bekerja pada data pendidikan terstruktur (*tabular*) berskala besar.
+1. [Ringkasan Proyek dan Konteks Akademik](#ringkasan-proyek-dan-konteks-akademik)
+2. [Dataset](#dataset)
+3. [Preprocessing dan Pembuatan Label](#preprocessing-dan-pembuatan-label)
+4. [Arsitektur Model dan Konfigurasi Pelatihan](#arsitektur-model-dan-konfigurasi-pelatihan)
+5. [Hasil Evaluasi](#hasil-evaluasi)
+6. [Perbandingan dengan Baseline Regresi Logistik](#perbandingan-dengan-baseline-regresi-logistik)
+7. [Analisis Kesalahan](#analisis-kesalahan)
+8. [Keterbatasan](#keterbatasan)
+9. [Fitur Aplikasi, Instalasi, dan Cara Menjalankan](#fitur-aplikasi-instalasi-dan-cara-menjalankan)
+10. [Demo, Struktur Folder, Teknologi, dan Penyusun](#demo-struktur-folder-teknologi-dan-penyusun)
 
-**Tujuan pengembangan:**
-- Menyediakan antarmuka prediksi prestasi akademik yang rapi, interaktif, dan mudah diinspeksi.
-- Mempertahankan serta memvalidasi artefak model **LSTM** dan **BERT** yang telah dilatih sebelumnya tanpa memanipulasi hasil maupun melatih ulang tanpa dasar teknis.
-- Menyajikan evaluasi yang jujur dan terpisah antara metrik artefak resmi, evaluasi *live* Phase 9, serta eksperimen optimasi tabular pembanding.
-- Menyediakan analisis kualitas sinyal data (*Data Signal Audit*) untuk menjelaskan keterbatasan performa model secara ilmiah.
+## Ringkasan Proyek dan Konteks Akademik
 
-> **Batasan Penggunaan:** Hasil prediksi merupakan estimasi *machine learning* berbasis dataset dan **bukan** penilaian akademik definitif terhadap seorang siswa. Skor *softmax* mentah belum dikalibrasi secara statistik dan tidak boleh digunakan sebagai satu-satunya dasar pengambilan keputusan pendidikan.
+Proyek ini dikembangkan untuk memenuhi tugas pada mata kuliah [MATA_KULIAH] di [INSTITUSI]. Sistem memproses data profil siswa dan sebagian nilai mata pelajaran ke dalam representasi teks terstruktur, lalu memprediksi tingkat prestasi akademik siswa secara keseluruhan menjadi tiga kategori: `Rendah`, `Sedang`, dan `Tinggi`.
 
----
+Alur kerja utama proyek terbagi menjadi tiga file kode:
 
-## Mengapa LSTM dan BERT?
+- `core.py`: fungsi pembersihan data, konversi tabular ke teks, tokenisasi BERT, definisi kelas model `BertLSTM`, dan fungsi inferensi.
+- `train.py`: skrip pelatihan, pembagian data, pelabelan berbasis kuantil data latih, evaluasi model utama dan baseline regresi logistik, serta penyimpanan `model.pt` dan `metrics.json`.
+- `app.py`: antarmuka Streamlit untuk prediksi tunggal, prediksi massal melalui CSV, dan penayangan metrik kinerja model.
 
-### 1. LSTM (Long Short-Term Memory)
-- **LSTM** merupakan arsitektur *Recurrent Neural Network* (RNN) yang menggunakan mekanisme *memory cell* dan gerbang (*input*, *forget*, *output gate*) untuk mempelajari pola pada data berbentuk urutan.
-- Dalam proyek ini, vektor hasil preprocessing 16 dimensi disusun menjadi urutan berbentuk `(batch, 16, 1)` untuk mengevaluasi bagaimana arsitektur *deep learning* sekuensial memproses representasi fitur siswa.
-- **Keterbatasan objektif:** data utama proyek terdiri atas atribut demografis dan kategorikal statis — bukan data deret waktu (*time series*) atau riwayat perkembangan nilai antarsemester. Oleh karena itu, keunggulan alami LSTM dalam menangkap dependensi temporal belum tentu dapat dimanfaatkan secara optimal pada tugas ini.
+## Dataset
 
-### 2. BERT (Bidirectional Encoder Representations from Transformers)
-- **BERT** merupakan arsitektur *Transformer encoder* yang mempelajari representasi kontekstual teks secara *bidirectional* (dua arah).
-- Dalam proyek ini, data tabular siswa diubah menjadi representasi teks terstruktur (*tabular-to-text serialization*) menggunakan format `column_name: value ; column_name: value` sesuai urutan kolom fitur.
-- Artefak model menggunakan checkpoint `bert-base-uncased` dengan panjang maksimum token `128` (`BertForSequenceClassification`, `tokenizer_class: BertTokenizer`, `do_lower_case: true`).
-- **Keterbatasan objektif:** data asli bukan teks alami (*natural language*), sehingga transformasi ke kalimat kunci–nilai tidak selalu menyediakan konteks linguistik yang cukup bagi mekanisme *self-attention* BERT untuk mengekstrak sinyal prediktif yang kuat.
+Data disimpan dalam file `egypt_education_dataset.csv` dengan sumber: [SUMBER_DATASET].
 
-### 3. Alasan Mempertahankan Kedua Model
-**LSTM** dan **BERT** dipertahankan bersama bukan karena keduanya sudah terbukti mencapai akurasi tinggi, melainkan untuk **membandingkan dua paradigma *deep learning* yang berbeda** (sekuensial vs. *contextual Transformer*) secara adil pada pipeline artefak yang sama. Model pembanding seperti Logistic Regression, Random Forest, dan CatBoost ditempatkan strictly sebagai eksperimen terpisah dan tidak menggantikan model utama aplikasi.
+### Ukuran dan Struktur
 
----
+- Jumlah baris awal: 50.000 baris.
+- Jumlah kolom: 16 kolom.
+- Jumlah baris duplikat: 0 baris.
+- Jumlah baris setelah pembersihan (`clean()` pada `core.py`): 50.000 baris.
 
-## Deskripsi Dataset
+Daftar kolom pada dataset:
 
-- **Nama Dataset:** *Education in Egypt*
-- **Sumber:** https://www.kaggle.com/datasets/mohamedalabasy/education-in-egypt
-- **Ukuran Aktual:** `50.000` baris dan `16` kolom mentah (`0` baris duplikat eksak).
-- **Komposisi Kolom:**
-  - `1` kolom identitas: `Student Name` (**tidak digunakan** sebagai fitur prediksi).
-  - `5` fitur demografis (digunakan model artefak asli):
-    1. `Student Age` (numerik)
-    2. `Student year` (kategorikal: `Year 9`, `Year 10`, `Year 11`, `Year 12`)
-    3. `Father Degree` (kategorikal: `High School`, `Bachelor`, `Master`, `PhD`)
-    4. `Mother Degree` (kategorikal: `High School`, `Bachelor`, `Master`, `PhD`)
-    5. `Education Type` (kategorikal: `IB`, `IGCSE`, `Thanweya`)
-  - `10` kolom nilai mata pelajaran: `Subject_1` sampai `Subject_10` (digunakan **hanya** untuk membentuk label target pada model artefak asli).
+| Kelompok | Nama Kolom | Keterangan |
+| :--- | :--- | :--- |
+| Identitas (tidak dipakai model) | `Student Name` | Nama siswa |
+| Profil (input model) | `Student Age`, `Student year`, `Father Degree`, `Mother Degree`, `Education Type` | Usia (14-18), tingkat kelas (`Year 9`-`Year 12`), pendidikan ayah dan ibu, jenis pendidikan (`IB`, `IGCSE`, `Thanweya`) |
+| Nilai input (input model) | `Subject_1` sampai `Subject_7` | 7 nilai mata pelajaran pertama (rentang 20,00-100,00) |
+| Nilai tambahan (hanya untuk label) | `Subject_8` sampai `Subject_10` | 3 nilai mata pelajaran terakhir (rentang 20,00-100,00) |
 
-- **Pembentukan Target (`academic_performance`):**
-  Berdasarkan `metadata.json`, nilai rata-rata dari kolom `Subject_1` hingga `Subject_10` dikelompokkan menjadi tiga *tertile* seimbang (`pd.qcut` pada ranking rata-rata):
-  - `0` — **Rendah** (`16.667` siswa, rata-rata `56.8238` – `72.7789`)
-  - `1` — **Sedang** (`16.666` siswa, rata-rata `72.7792` – `76.7227`)
-  - `2` — **Tinggi** (`16.667` siswa, rata-rata `76.7230` – `91.5483`)
+### Nilai Kosong
 
-- **Kondisi Missing Values:**
-  - `Father Degree`: **`10.040`** nilai kosong (`20,08%`)
-  - `Mother Degree`: **`10.090`** nilai kosong (`20,18%`)
-  - Seluruh kolom lainnya: `0` nilai kosong (`0,00%`).
-  - *Catatan penting:* Artefak produksi LSTM menggunakan `SimpleImputer(strategy="most_frequent")` dari `lstm_preprocessor.joblib`. Strategi kategori eksplisit `Unknown` digunakan **khusus** pada eksperimen analisis Phase 7A dan Phase 8 (terpisah dari pipeline artefak produksi).
+- Tidak terdapat string kosong (`""`) pada seluruh kolom.
+- Ketika dibaca dengan `pandas.read_csv()` secara default, string literal `"None"` pada kolom pendidikan orang tua diinterpretasikan sebagai `NaN`:
+  - `Father Degree`: 10.040 nilai kosong (`NaN` / `"None"`).
+  - `Mother Degree`: 10.090 nilai kosong (`NaN` / `"None"`).
+- Kolom lainnya tidak memiliki nilai kosong (0).
+- Pada tahap pembersihan di `core.py`, nilai kosong pada `Father Degree` dan `Mother Degree` diisi dengan `"Unknown"`.
 
----
+### Pembagian Data
 
-## Preprocessing Data
+Pembagian data dilakukan menggunakan `train_test_split` dari `scikit-learn` dengan `random_state=42`:
 
-Tahapan pemeriksaan dan preprocessing yang terdokumentasi pada repositori:
-1. **Audit data:** pemeriksaan dimensi (`50.000 × 16`), duplikasi eksak (`0`), dan *missing values* (`Father Degree` dan `Mother Degree`).
-2. **Preprocessing khusus LSTM (`lstm_preprocessor.joblib`):**
-   - Numerik (`Student Age`): `SimpleImputer(strategy="median")` (`median = 16.0`) → `StandardScaler` (`mean = 16.0095`, `scale = 1.4145`).
-   - Kategorikal (`Student year`, `Father Degree`, `Mother Degree`, `Education Type`): `SimpleImputer(strategy="most_frequent")` → `OneHotEncoder(handle_unknown="ignore")`, menghasilkan vektor `16` fitur yang di-*reshape* ke `(batch, 16, 1)`.
-   - Jika runtime lokal memakai `scikit-learn 1.9.0` yang tidak dapat mengeksekusi pickle `1.6.1`, `src/model_loader.py` menggunakan fallback deterministik `_ExactLSTMPreprocessor` dengan parameter eksak dari artefak asli.
-3. **Serialisasi teks khusus BERT:**
-   - Format: `"Student Age: <val> ; Student year: <val> ; Father Degree: <val> ; Mother Degree: <val> ; Education Type: <val>"`
-   - Tokenisasi menggunakan `BertTokenizer` dengan `max_length = 128`, `truncation = True`, dan `padding = True`.
-4. **Label Mapping:** `0 = Rendah`, `1 = Sedang`, `2 = Tinggi` (konsisten di `label_mapping.json`, `metadata.json`, dan `bert_model/config.json`).
+1. 70% data latih dan 30% data sementara.
+2. Data sementara dibagi dua sama besar (masing-masing 15%) menjadi data validasi dan data uji.
 
-Dataset asli (`data/egypt_education_dataset.csv`) dan seluruh file di `academic_performance_artifacts/` **tidak diubah** selama Phase 9.
+| Subset | Jumlah Baris | Proporsi | `Rendah` | `Sedang` | `Tinggi` |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Train | 35.000 | 70% | 11.667 | 11.666 | 11.667 |
+| Validation | 7.500 | 15% | 2.489 | 2.519 | 2.492 |
+| Test | 7.500 | 15% | 2.593 | 2.433 | 2.474 |
 
----
+## Preprocessing dan Pembuatan Label
 
-## Arsitektur Model dan Alur Kerja
+### Pembersihan Data (`core.py`)
 
-```mermaid
-flowchart LR
-    A["Dataset (50,000 Rows, 16 Cols)"] --> B["Validation & Preprocessing"]
-    B --> C1["ColumnTransformer (16 Features)<br/>Reshape (1, 16, 1)"]
-    B --> C2["Tabular-to-Text Serialization<br/>BertTokenizer (max_length=128)"]
-    C1 --> D1["LSTM Model<br/>(Keras 3 / PyTorch Backend)"]
-    C2 --> D2["BERT Model<br/>(bert-base-uncased)"]
-    D1 --> E["Raw Softmax Probability Output"]
-    D2 --> E
-    E --> F["Classification<br/>Rendah / Sedang / Tinggi"]
-    F --> G["Explainable AI<br/>(Exact Feature Perturbation)"]
-    G --> H["Streamlit Dashboard<br/>(8 Pages)"]
-```
+Tahapan fungsi `clean(df)` meliputi:
 
-Kedua model menggunakan jalur transformasi fitur masing-masing, lalu menghasilkan skor *softmax* terstandarisasi melalui `src/prediction.py` sebelum divisualisasikan dan dianalisis sensitivitas fiturnya di aplikasi Streamlit.
+1. Memastikan seluruh kolom profil (`PROFILE`) dan 7 fitur nilai (`FEATURES`) tersedia.
+2. Mengisi nilai kosong pada `Father Degree` dan `Mother Degree` dengan `"Unknown"`.
+3. Mengonversi `Subject_1` sampai `Subject_7` ke numerik (`errors="coerce"`).
+4. Menghapus baris yang memiliki nilai kosong pada kolom profil atau `Subject_1` sampai `Subject_7`.
+5. Menyaring baris agar seluruh nilai `Subject_1` sampai `Subject_7` berada pada rentang 0 sampai 100.
 
----
+Pada `train.py`, pembersihan diawali dengan `drop_duplicates()`.
 
-## Hasil Eksperimen dan Perbandingan Model
+### Pembuatan Label dan Ambang Kelas
 
-### 1. Metrik Resmi Artefak Produksi (`metrics.json`)
+Label target dihitung dari rata-rata seluruh 10 mata pelajaran (`Subject_1` sampai `Subject_10`). Untuk menghindari kebocoran data (*data leakage*), batas kelas dihitung hanya dari data latih menggunakan kuantil 1/3 dan 2/3 (`train["avg"].quantile([1/3, 2/3])`).
 
-| Model | Accuracy | Precision (Macro) | Recall (Macro) | F1 Score (Macro) |
-|---|---:|---:|---:|---:|
-| **LSTM** | `0.3374` | `0.2297` | `0.3374` | `0.2389` |
-| **BERT** | `0.3293` | `0.2190` | `0.3293` | `0.2560` |
+Berdasarkan `metrics.json`:
 
-### 2. Hasil Evaluasi *Live* Phase 9 (`model_evaluation.json`)
+- Ambang bawah (`low`): `72.8027` (tepatnya `72.80270359199784`).
+- Ambang atas (`high`): `76.7313` (tepatnya `76.73126227838102`).
 
-| Model | Evaluation Sample | Accuracy | Precision (Macro) | Recall (Macro) | Macro F1 |
-|---|---:|---:|---:|---:|---:|
-| **LSTM** | `7.500` | `0.3384` | `0.2278` | `0.3384` | `0.2374` |
-| **BERT** | `150` | `0.3600` | `0.2442` | `0.3600` | `0.2853` |
+Aturan pelabelan pada `train.py`:
 
-> **Catatan Metodologis:**
-> - Metrik resmi berasal dari artefak `metrics.json` dan **tidak** diganti oleh hasil *sanity check*.
-> - Evaluasi *live* **LSTM** dijalankan pada *stratified test split* `15%` (`n = 7.500`, `seed = 42`).
-> - Evaluasi *live* **BERT** hanya merupakan *sanity check* CPU ringan pada `150` sampel terstratifikasi sehingga **tidak boleh** dibandingkan langsung dengan evaluasi `7.500` sampel LSTM.
+- `Rendah`: rata-rata 10 mata pelajaran <= `72.80`.
+- `Sedang`: rata-rata 10 mata pelajaran > `72.80` dan <= `76.73`.
+- `Tinggi`: rata-rata 10 mata pelajaran > `76.73`.
 
-### 3. Eksperimen Optimasi Pembanding Phase 8 (`experiments/advanced_model_optimization/model_comparison.csv`)
+### Alasan Pembatasan Input menjadi 7 Nilai Pertama
 
-Eksperimen dilakukan dengan pembagian *stratified* `80%` *dev* (`40.000` baris, *5-Fold CV*) dan `20%` *untouched test set* (`10.000` baris, `seed = 42`).
+Model hanya menerima profil siswa dan 7 nilai pertama (`Subject_1` sampai `Subject_7`), sedangkan label ditentukan oleh rata-rata 10 mata pelajaran (`Subject_1` sampai `Subject_10`). Pembatasan ini dilakukan untuk mencegah model sekadar menghitung ulang rata-rata aritmetika secara langsung dari seluruh komponen pembentuk label, sehingga tugas klasifikasi menguji kemampuan model memperkirakan tingkat prestasi akhir dari informasi nilai yang parsial.
 
-- **Scenario A — Demographic-Only:** 5 fitur demografis → `target_all` (tugas sama dengan artefak BERT/LSTM).
-- **Scenario B — Early Academic Prediction:** 5 fitur demografis + `Subject_1–5` → `target_all`.
-- **Scenario C — Future Subject Prediction:** 5 fitur demografis + `Subject_1–5` → `target_6_10` (bebas *overlap* target).
+### Format dan Contoh Kalimat Input untuk BERT
 
-| Scenario | Model | Best Config | Test Accuracy | Test Macro F1 |
-|---|---|---|---:|---:|
-| A | `Dummy_Stratified` *(Baseline)* | `Dummy_Stratified` | `0.3317` | `0.3317` |
-| A | `LogisticRegression` | `LR_C0.05` | `0.3347` | `0.3344` |
-| A | `RandomForest` | `RF_250_d12` | `0.3348` | `0.3348` |
-| A | `CatBoost` | `CB_200_d4_lr0.05` | `0.3333` | `0.1667` |
-| A | `BERT (Saved Artifact)` | `saved_bert_base_uncased` | `0.3293` | `0.2560` |
-| B | `Dummy_Stratified` *(Baseline)* | `Dummy_Stratified` | `0.3317` | `0.3317` |
-| B | `LogisticRegression` | `LR_C2.0` | `0.5873` | `0.5831` |
-| B | `RandomForest` | `RF_250_d12` | `0.5742` | `0.5678` |
-| B | `CatBoost` | `CB_250_d5_lr0.08` | `0.5846` | `0.5831` |
-| C | `Dummy_Stratified` *(Baseline)* | `Dummy_Stratified` | `0.3317` | `0.3317` |
-| C | `LogisticRegression` | `LR_C0.05` | `0.3327` | `0.3314` |
-| C | `RandomForest` | `RF_300_d6` | `0.3348` | `0.3342` |
-| C | `CatBoost` | `CB_250_d5_lr0.08` | `0.3382` | `0.3346` |
+Fungsi `to_text()` pada `core.py` mengubah setiap baris tabular menjadi kalimat teks berbahasa Inggris dengan nilai mata pelajaran yang dibulatkan (`round()`), lalu ditokenisasi dengan `bert-base-uncased` pada `max_length=64` (`padding="max_length"`, `truncation=True`).
 
-> **Peringatan Penting:**
-> - **Scenario B** memiliki ***mathematical target overlap*** karena `Subject_1–5` menyusun `50%` rumus rata-rata `target_all` (`Subject_1–5` menyumbang `97,57%` *feature importance* CatBoost). Hasil Scenario B **tidak boleh** disamakan dengan Scenario A maupun Scenario C.
-> - Pada **Scenario A**, CatBoost *collapse* ke satu kelas tunggal (`Tinggi`, *recall* `[0.0, 0.0, 1.0]`, Macro F1 `0.1667`).
-> - Logistic Regression, Random Forest, dan CatBoost hanya digunakan sebagai **pembanding eksperimen** — **LSTM** dan **BERT** tetap dipertahankan sebagai model utama aplikasi.
+Contoh baris pertama dari `egypt_education_dataset.csv`:
 
----
+- Profil: usia `18`, tingkat kelas `Year 9`, jenis pendidikan `IB`, pendidikan ayah `High School`, pendidikan ibu `High School`.
+- Nilai `Subject_1` sampai `Subject_7`: `72.24`, `85.93`, `65.70`, `84.16`, `78.18`, `50.58`, `70.07`.
+- Nilai `Subject_8` sampai `Subject_10` (tidak masuk ke input): `80.29`, `72.71`, `59.08`.
+- Rata-rata 10 mata pelajaran: `71.89` (kelas aktual: `Rendah`).
 
-## Analisis Missing Values (Phase 7A)
-
-Pengujian dilakukan pada seluruh `50.000` baris dengan *Stratified 5-Fold CV* identik (`SimpleImputer` di-*fit* di dalam setiap *training fold*).
-
-| Strategi Imputasi | Model | Accuracy (Mean ± Std) | Macro F1 (Mean ± Std) |
-|---|---|---:|---:|
-| `most_frequent` *(in-pipeline)* | `Dummy_Stratified` | `0.3355 ± 0.0047` | `0.3355 ± 0.0047` |
-| `most_frequent` *(in-pipeline)* | `LogisticRegression` | `0.3350 ± 0.0020` | `0.3344 ± 0.0019` |
-| `most_frequent` *(in-pipeline)* | `HistGradientBoosting` | `0.3337 ± 0.0027` | `0.3321 ± 0.0031` |
-| `Unknown` *(explicit category)* | `Dummy_Stratified` | `0.3355 ± 0.0047` | `0.3355 ± 0.0047` |
-| `Unknown` *(explicit category)* | `LogisticRegression` | `0.3353 ± 0.0013` | `0.3349 ± 0.0014` |
-| `Unknown` *(explicit category)* | `HistGradientBoosting` | `0.3338 ± 0.0059` | `0.3324 ± 0.0061` |
-
-- Uji Chi-Square status *missingness* terhadap target tidak signifikan (`Father Degree`: $\chi^2 = 1.0069, p = 0.6044$; `Mother Degree`: $\chi^2 = 0.5187, p = 0.7716$).
-- **Kesimpulan:** penggunaan kategori `Unknown` menjaga integritas data tanpa mencampur nilai kosong ke kategori mayoritas, namun tidak memberikan peningkatan performa yang berarti (`Δ Accuracy ≤ 0.0003`).
-
----
-
-## Mengapa Performa Model Rendah?
-
-Berdasarkan seluruh rangkaian audit statistik dan eksperimen Phase 7–9:
-
-1. **Sinyal prediktif lemah (*weak predictive signal*):** lima fitur demografis tidak menunjukkan hubungan prediktif kuat terhadap kategori prestasi akademik siswa.
-2. **Asosiasi fitur–target sangat rendah:** uji statistik pada `data_signal_audit.json` mencatat seluruh `p-value > 0.05` dengan *effect size* mendekati nol (`Cramér's V`: `0.00480`–`0.00841`; ANOVA $\eta^2$: `0.000017`–`0.000065`; korelasi `avg_1_5` vs `avg_6_10`: `r = 0.00495, p = 0.2687`).
-3. **Distribusi target seimbang dan baseline ~33,33%:** pembagian *tertile* menghasilkan tiga kelas seimbang (`16.667 / 16.666 / 16.667`), sehingga tebakan acak terstratifikasi sudah berada di sekitar `33,33%`.
-4. **Keterbatasan arsitektur LSTM:** fitur yang tersedia bukan urutan temporal, sehingga mekanisme *memory gate* LSTM tidak memperoleh keuntungan yang biasanya muncul pada data *time series*.
-5. **Keterbatasan representasi BERT:** serialisasi tabel ke teks pendek tidak menyediakan konteks linguistik yang kaya seperti dokumen bahasa alami.
-6. **Bias prediksi kelas pada LSTM (evaluasi *live* Phase 9, `n = 7.500`):**
-   - `Recall Rendah`: **`0.1732`**
-   - `Recall Sedang`: **`0.8420`**
-   - `Recall Tinggi`: **`0.0000`**
-   Model terlalu dominan memprediksi kelas `Sedang` dan gagal mengenali kelas `Tinggi`, yang menekan Macro F1 menjadi `0.2374`.
-7. **Keterbatasan informasi fitur input:** atribut demografis saja hanya membentuk `1.500` kombinasi unik di antara `50.000` baris (`48.500` baris berbagi kombinasi fitur demografis yang sama).
-
-**Kesimpulan ilmiah:** rendahnya performa model lebih kuat berkaitan dengan keterbatasan sinyal prediktif dari fitur dan representasi data daripada semata-mata kesalahan implementasi aplikasi atau kode model.
-
----
-
-## Explainable AI (XAI)
-
-EduPredict AI menerapkan **Exact Feature Perturbation (Counterfactual Sensitivity)** pada `src/explainability.py` (serta dukungan opsional `LIME TextExplainer` untuk BERT jika paket `lime` terinstal):
-- Setiap fitur dari kelima fitur input diganti secara bergiliran dengan nilai kategori valid lainnya sementara empat fitur lain dipertahankan tetap.
-- Perubahan skor dihitung langsung dari *forward pass* model asli sebagai selisih `P(kelas | asli) - P(kelas | perturbasi)` dalam *percentage points*.
-- Telah divalidasi berjalan baik untuk **LSTM** dan **BERT** pada Phase 9 (`xai_validation_report.md`).
-- **Catatan interpretasi:** angka XAI mencerminkan sensitivitas lokal model terhadap perubahan input, **bukan** bukti hubungan sebab-akibat terhadap prestasi siswa.
-
----
-
-## Fitur Aplikasi (8 Halaman Streamlit)
-
-1. **Overview (`pages/1_Overview.py`):** ringkasan dataset, status runtime model LSTM & BERT, KPI faktual, grafik perbandingan resmi, dan skema 5 fitur input.
-2. **Student Prediction (`pages/2_Student_Prediction.py`):** formulir prediksi interaktif dengan pilihan model **LSTM** atau **BERT**, distribusi skor *softmax* mentah, serta pratinjau teks terserialisasi.
-3. **Model Comparison (`pages/3_Model_Comparison.py`):** perbandingan artefak resmi (**LSTM & BERT**) yang dipisahkan secara tegas dari bagian **Optimization Experiments (Separate)**.
-4. **Explainable AI (`pages/4_Explainable_AI.py`):** analisis sensitivitas lokal *Exact Feature Perturbation* per profil siswa.
-5. **Dataset Explorer (`pages/5_Dataset_Explorer.py`):** eksplorasi dataset melalui upload CSV atau path lokal (mendeteksi otomatis `data/egypt_education_dataset.csv`), filter, pencarian, analisis *missing value*, grafik distribusi, dan ekspor CSV.
-6. **Model Information (`pages/6_Model_Information.py`):** dokumentasi metadata, pembagian data (`70% / 15% / 15%`), arsitektur BERT & LSTM, dan keterbatasan model.
-7. **About EduPredict (`pages/7_About_EduPredict.py`):** prinsip desain, catatan penggunaan bertanggung jawab, dan daftar teknologi.
-8. **Data Signal Audit (`pages/8_Data_Signal_Audit.py`):** visualisasi lengkap audit statistik (`50.000 × 16`), *heatmap* korelasi Pearson, uji Chi-Square/ANOVA/Mutual Information, benchmark CV *error bar*, *confusion matrix*, dan *permutation test*.
-
----
-
-## Teknologi yang Digunakan
-
-Berdasarkan `requirements.txt` dan environment lokal terverifikasi:
-- **Bahasa & UI:** Python (`3.12`), Streamlit
-- **Machine Learning & Deep Learning:** PyTorch, Hugging Face Transformers (`BERT`), Keras 3 (`LSTM` dengan backend `PyTorch` atau TensorFlow), Scikit-learn (`1.6.1` di-pin di `requirements.txt`), Joblib
-- **Data & Visualisasi:** Pandas, NumPy, Plotly, `h5py`, `safetensors`, `huggingface-hub`
-- **Eksperimen Pembanding (opsional/terpisah):** CatBoost, SciPy
-
----
-
-## Struktur Proyek
+Kalimat input yang dihasilkan oleh `to_text()`:
 
 ```text
-UAP_ML/
-├── app.py
-├── requirements.txt
-├── .gitignore
+age 18, Year 9, program IB, father High School, mother High School. scores 72 86 66 84 78 51 70
+```
+
+## Arsitektur Model dan Konfigurasi Pelatihan
+
+### Diagram Arsitektur (`BertLSTM` pada `core.py`)
+
+```text
+Input Teks (max_length = 64)
+        |
+        v
+Tokenizer: bert-base-uncased
+  (input_ids, attention_mask)
+        |
+        v
+BERT Encoder (bert-base-uncased)
+  - 10 lapisan encoder awal dibekukan (requires_grad = False)
+  - 2 lapisan encoder terakhir di-fine-tune (requires_grad = True)
+  - Output: last_hidden_state [batch, 64, 768]
+        |
+        v
+pack_padded_sequence (berdasarkan panjang attention_mask)
+        |
+        v
+Bidirectional LSTM
+  - input_size = 768, hidden_size = 128, bidirectional = True
+  - Konkatenasi hidden state akhir dua arah: [h[0], h[1]] -> [batch, 256]
+        |
+        v
+Dropout (p = 0.3)
+        |
+        v
+Linear (256 -> 3)
+        |
+        v
+Logits 3 Kelas: Rendah, Sedang, Tinggi
+```
+
+Model hanya menyimpan parameter yang dilatih (`trained_state()`) ke `model.pt`.
+
+### Konfigurasi Pelatihan (`train.py`)
+
+| Parameter | Nilai |
+| :--- | :--- |
+| Model pra-latih | `bert-base-uncased` |
+| Panjang token maksimum (`MAX_LEN`) | 64 |
+| Seed PyTorch | 42 |
+| Batch size (latih & inferensi) | 64 |
+| Jumlah epoch | 6 |
+| Optimizer | `AdamW` |
+| Learning rate BERT (2 lapisan akhir) | `2e-5` |
+| Learning rate BiLSTM & classification head | `1e-3` |
+| Loss function | `CrossEntropyLoss` |
+| Gradient clipping | `max_norm = 1.0` |
+| Kriteria checkpoint terbaik (`model.pt`) | `val_f1` (F1 makro validasi) tertinggi |
+| Perangkat | `cuda` jika tersedia, selain itu `cpu` |
+
+## Hasil Evaluasi
+
+Evaluasi dilakukan pada data uji berjumlah 7.500 sampel menggunakan checkpoint terbaik dari epoch ke-3 (berdasarkan `val_f1` tertinggi pada data validasi).
+
+### Ringkasan Metrik Utama
+
+| Metrik | Nilai |
+| :--- | :---: |
+| Akurasi uji (`accuracy`) | 67,35% (`0.6735`) |
+| F1 makro (`f1`) | 67,56% (`0.6756`) |
+| Macro avg precision | `0.6815` |
+| Macro avg recall | `0.6721` |
+| Weighted avg F1 | `0.6774` |
+
+### Laporan per Kelas
+
+| Kelas | Precision | Recall | F1-Score | Support |
+| :--- | :---: | :---: | :---: | :---: |
+| `Rendah` | 0.757 | 0.726 | 0.741 | 2.593 |
+| `Sedang` | 0.515 | 0.578 | 0.545 | 2.433 |
+| `Tinggi` | 0.773 | 0.712 | 0.741 | 2.474 |
+| Macro Avg | 0.681 | 0.672 | 0.676 | 7.500 |
+| Weighted Avg | 0.684 | 0.673 | 0.677 | 7.500 |
+
+### Riwayat Pelatihan
+
+| Epoch | Training Loss | Validation Macro F1 (`val_f1`) | Catatan |
+| :---: | :---: | :---: | :--- |
+| 1 | 0.7761 | 0.6621 | - |
+| 2 | 0.7334 | 0.6547 | - |
+| 3 | 0.7168 | 0.6736 | Disimpan ke `model.pt` |
+| 4 | 0.7099 | 0.6571 | - |
+| 5 | 0.7011 | 0.6608 | - |
+| 6 | 0.6977 | 0.6726 | - |
+
+![Grafik Riwayat Pelatihan](assets/training_history.png)
+
+### Confusion Matrix (Data Uji, n = 7.500)
+
+Baris menunjukkan kelas aktual dan kolom menunjukkan kelas prediksi:
+
+| Aktual \ Prediksi | `Rendah` | `Sedang` | `Tinggi` | Total Aktual |
+| :--- | :---: | :---: | :---: | :---: |
+| `Rendah` | 1.882 | 657 | 54 | 2.593 |
+| `Sedang` | 562 | 1.407 | 464 | 2.433 |
+| `Tinggi` | 43 | 669 | 1.762 | 2.474 |
+| Total Prediksi | 2.487 | 2.733 | 2.280 | 7.500 |
+
+![Confusion Matrix Data Uji](assets/confusion_matrix.png)
+
+## Perbandingan dengan Baseline Regresi Logistik
+
+Sebagai pembanding, `train.py` melatih pipeline `StandardScaler` + `LogisticRegression(max_iter=1000)` hanya menggunakan fitur numerik `Subject_1` sampai `Subject_7` (tanpa kolom profil siswa).
+
+| Model | Fitur Input | Akurasi Uji |
+| :--- | :--- | :---: |
+| Regresi Logistik (Baseline) | `Subject_1` sampai `Subject_7` | 67,65% (`0.6765`) |
+| `BertLSTM` (Model Utama) | Profil siswa + `Subject_1` sampai `Subject_7` (teks) | 67,35% (`0.6735`) |
+
+Baseline regresi logistik memperoleh akurasi lebih tinggi sebesar 0,31 poin persentase (`0.0031`) dibandingkan model `BertLSTM`. Hasil ini menunjukkan bahwa untuk data numerik tabular yang labelnya ditentukan dari rata-rata 10 mata pelajaran, model linier sederhana sudah lebih baik dibandingkan model bahasa berbasis transformer + BiLSTM dengan input teks nilai yang dibulatkan.
+
+## Analisis Kesalahan
+
+Dari 7.500 sampel data uji:
+
+- Prediksi benar: 5.051 sampel (67,35%).
+- Prediksi salah: 2.449 sampel (32,65%).
+
+Rincian kesalahan berdasarkan confusion matrix:
+
+| Pola Kesalahan (Aktual -> Prediksi) | Jumlah | Persentase dari Total Kesalahan |
+| :--- | :---: | :---: |
+| `Tinggi` -> `Sedang` | 669 | 27,32% |
+| `Rendah` -> `Sedang` | 657 | 26,83% |
+| `Sedang` -> `Rendah` | 562 | 22,95% |
+| `Sedang` -> `Tinggi` | 464 | 18,95% |
+| `Rendah` -> `Tinggi` | 54 | 2,20% |
+| `Tinggi` -> `Rendah` | 43 | 1,76% |
+
+Pola utama yang terlihat:
+
+1. Sebagian besar kesalahan (2.352 dari 2.449 kesalahan, atau 96,04%) terjadi pada kelas yang bertetangga (`Rendah`-`Sedang` dan `Sedang`-`Tinggi`).
+2. Kesalahan ekstrem (`Rendah` -> `Tinggi` dan `Tinggi` -> `Rendah`) berjumlah 97 sampel, atau 3,96% dari total kesalahan (1,29% dari seluruh data uji).
+3. Kelas `Sedang` memiliki kinerja terendah (precision 0,515; recall 0,578; F1-score 0,545) karena rentang nilainya sempit, yaitu antara `72.80` dan `76.73` (lebar sekitar 3,93 poin). Tanpa mengetahui 3 nilai terakhir (`Subject_8` sampai `Subject_10`), sampel di sekitar ambang batas mudah berpindah kelas.
+4. Model cenderung sedikit lebih sering memprediksi kelas `Sedang` (2.733 prediksi dibanding 2.433 aktual), terutama dari sampel `Rendah` (657) dan `Tinggi` (669) yang jatuh di dekat batas kelas.
+
+## Keterbatasan
+
+1. **Label dibentuk langsung dari nilai mata pelajaran.** Kelas `Rendah`, `Sedang`, dan `Tinggi` bukan berasal dari indikator prestasi eksternal, melainkan dari pembagian kuantil rata-rata `Subject_1` sampai `Subject_10`. Dengan demikian, tugas model pada dasarnya adalah menaksir apakah rata-rata 10 nilai berada di bawah atau di atas ambang tertentu berdasarkan 7 nilai pertama.
+2. **Dataset terindikasi sintetis.** Pemeriksaan statistik pada `egypt_education_dataset.csv` menunjukkan:
+   - Korelasi Pearson antar pasangan mata pelajaran berada pada rentang `-0.0123` hingga `0.0097` (rata-rata `0.0008`, rata-rata nilai absolut `0.0035`), sehingga nilai antar mata pelajaran hampir sepenuhnya independen satu sama lain.
+   - Seluruh 10 mata pelajaran memiliki distribusi yang hampir identik: rata-rata berkisar `74.61` sampai `74.79`, simpangan baku `14.33` sampai `14.41`, nilai minimum tepat `20.0`, dan nilai maksimum tepat `100.0` (masing-masing mata pelajaran memiliki antara 2.323 hingga 2.422 baris yang tepat bernilai `100.0`).
+   - Variabel profil tersebar hampir merata: usia 14-18 masing-masing sekitar 9.943-10.102 baris; `Student year` 12.346-12.669 baris per kategori; `Education Type` 16.478-16.977 baris per kategori; serta `Father Degree` dan `Mother Degree` (termasuk `"Unknown"`) sekitar 9.718-10.197 baris per kategori.
+3. **Nilai parsial bukan urutan waktu.** Urutan `Subject_1` sampai `Subject_7` merepresentasikan daftar mata pelajaran parsial, bukan deret waktu (*time series*). Oleh karena itu, sifat sekuensial pada BiLSTM tidak memodelkan perkembangan akademik lintas semester, dan pembulatan nilai ke bilangan bulat saat diubah menjadi teks berpotensi menghilangkan sedikit ketelitian numerik di dekat batas kelas.
+4. **Ketidakpastian akibat 3 mata pelajaran yang tidak diamati.** Karena korelasi antar mata pelajaran mendekati nol, nilai `Subject_8` sampai `Subject_10` tidak dapat diprediksi dari `Subject_1` sampai `Subject_7`, sehingga terdapat batas atas alami pada akurasi prediksi.
+
+## Fitur Aplikasi, Instalasi, dan Cara Menjalankan
+
+### Fitur Aplikasi (`app.py`)
+
+Aplikasi Streamlit memiliki tiga tab:
+
+1. **Prediksi siswa**: formulir input satu siswa (usia 14-18, tingkat kelas `Year 9`-`Year 12`, jenis pendidikan `IB`/`IGCSE`/`Thanweya`, pendidikan ayah dan ibu termasuk opsi `Tidak diketahui`, serta 7 nilai mata pelajaran 0-100). Output menampilkan kelas prediksi dan probabilitas untuk masing-masing kelas.
+2. **Prediksi massal**: unggah file CSV dengan format kolom yang sama dengan dataset (maksimal 1.000 baris pertama yang diproses). Menampilkan jumlah baris valid, grafik batang distribusi prediksi, tabel hasil dengan kolom `Prediksi` dan `Keyakinan`, serta tombol unduh `hasil_prediksi.csv`.
+3. **Kinerja model**: menampilkan akurasi uji, F1 makro, akurasi baseline regresi logistik, ambang kelas, tabel laporan per kelas, confusion matrix, dan grafik riwayat pelatihan dari `metrics.json`.
+
+### Instalasi
+
+Dependensi pada `requirements.txt`:
+
+- `streamlit`
+- `pandas`
+- `torch`
+- `transformers`
+- `scikit-learn`
+
+Langkah instalasi:
+
+```bash
+pip install -r requirements.txt
+```
+
+Untuk menjalankan ulang skrip pembuatan grafik (`make_assets.py`), diperlukan `matplotlib` dan `numpy`.
+
+### Cara Menjalankan
+
+1. (Opsional, jika `model.pt` atau `metrics.json` belum ada) Latih model terlebih dahulu:
+
+   ```bash
+   python train.py
+   ```
+
+2. (Opsional) Buat ulang grafik pada folder `assets/` dari `metrics.json`:
+
+   ```bash
+   python make_assets.py
+   ```
+
+3. Jalankan aplikasi Streamlit:
+
+   ```bash
+   streamlit run app.py
+   ```
+
+Catatan: `app.py` akan menampilkan pesan error dan berhenti jika `model.pt` atau `metrics.json` tidak ditemukan. Saat dijalankan pertama kali, tokenizer dan bobot dasar `bert-base-uncased` akan diunduh oleh `transformers` jika belum tersedia di cache lokal.
+
+## Demo, Struktur Folder, Teknologi, dan Penyusun
+
+### Demo
+
+Tautan aplikasi Streamlit: [LINK_STREAMLIT]
+
+### Struktur Folder
+
+```text
+proyek_prestasi_siswa/
 ├── .streamlit/
 │   └── config.toml
 ├── assets/
-│   └── styles.css
-├── data/
-│   └── egypt_education_dataset.csv       # Lokal, tidak di-commit
-├── academic_performance_artifacts/
-│   └── academic_performance_artifacts/
-│       ├── label_mapping.json
-│       ├── lstm_model.keras
-│       ├── lstm_preprocessor.joblib
-│       ├── metadata.json
-│       ├── metrics.json
-│       ├── model_comparison.csv
-│       └── bert_model/
-│           ├── config.json
-│           ├── model.safetensors         # 417.67 MB (diabaikan .gitignore)
-│           ├── tokenizer.json
-│           ├── tokenizer_config.json
-│           └── training_args.bin
-├── src/
-│   ├── config.py
-│   ├── model_loader.py
-│   ├── preprocessing.py
-│   ├── prediction.py
-│   ├── evaluation.py
-│   ├── explainability.py
-│   ├── signal_audit.py
-│   ├── data_loader.py
-│   ├── visualization.py
-│   └── ui.py
-├── pages/
-│   ├── 1_Overview.py
-│   ├── 2_Student_Prediction.py
-│   ├── 3_Model_Comparison.py
-│   ├── 4_Explainable_AI.py
-│   ├── 5_Dataset_Explorer.py
-│   ├── 6_Model_Information.py
-│   ├── 7_About_EduPredict.py
-│   └── 8_Data_Signal_Audit.py
-├── tests/
-│   ├── test_preprocessing.py
-│   └── test_prediction.py
-└── experiments/
-    ├── model_optimization/
-    ├── missing_value_analysis/
-    ├── target_predictability/
-    ├── advanced_model_optimization/
-    └── phase_9_model_preservation/
+│   ├── confusion_matrix.png
+│   └── training_history.png
+├── app.py
+├── core.py
+├── egypt_education_dataset.csv
+├── make_assets.py
+├── metrics.json
+├── model.pt
+├── README.md
+├── requirements.txt
+└── train.py
 ```
 
----
+### Teknologi
 
-## Instalasi dan Penggunaan (Windows PowerShell)
+- Bahasa pemrograman: Python
+- Pembelajaran mendalam & NLP: PyTorch, Hugging Face `transformers` (`bert-base-uncased`)
+- Pengolahan data & baseline: `pandas`, `scikit-learn`
+- Antarmuka web: Streamlit (konfigurasi tema pada `.streamlit/config.toml`)
+- Visualisasi aset README: `matplotlib`, `numpy`
 
-```powershell
-git clone https://github.com/Prakosoadrian/UAP_ML.git
-cd UAP_ML
+### Penyusun
 
-py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
+| Keterangan | Informasi |
+| :--- | :--- |
+| Nama | [Vinito Adrian Prakoso] |
+| NIM | [202310370311269] |
 
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-
-python -m unittest discover -s tests -v
-python -m compileall -q app.py src pages tests
-
-streamlit run app.py
-```
-
----
-
-## Model Artifacts dan Deployment
-
-- `src/config.py` menyelesaikan lokasi artefak secara otomatis (baik struktur datar `academic_performance_artifacts/` maupun bersarang `academic_performance_artifacts/academic_performance_artifacts/`).
-- File `bert_model/model.safetensors` berukuran **417,67 MB** sehingga melampaui batas 100 MB GitHub dan sudah dikecualikan di `.gitignore`.
-- Untuk deployment **Streamlit Community Cloud**:
-  1. Unggah isi folder `bert_model/` ke repository **Hugging Face Hub** (misalnya `Prakosoadrian/edupredict-bert`).
-  2. Hubungkan repository GitHub `Prakosoadrian/UAP_ML` (branch `main`, entrypoint `app.py`).
-  3. Tambahkan secret berikut pada pengaturan **Streamlit Secrets**:
-     ```toml
-     EDUPREDICT_HF_BERT_REPO = "Prakosoadrian/edupredict-bert"
-     ```
-  4. `src/model_loader.py` akan membaca `EDUPREDICT_HF_BERT_REPO` melalui *environment variable* maupun `st.secrets`, lalu mengunduh serta meng-cache bobot BERT menggunakan `st.cache_resource`.
-
----
-
-## Keterbatasan dan Pengembangan Selanjutnya
-
-**Keterbatasan:**
-- Sinyal prediktif fitur demografis sangat lemah sehingga akurasi berada di sekitar *baseline* `33,33%`.
-- Karakteristik data tabular statis tidak sesuai dengan keunggulan temporal alami LSTM.
-- Representasi *tabular-to-text* membatasi kinerja kontekstual BERT.
-- Model LSTM menunjukkan bias prediksi kuat ke kelas `Sedang` (*recall* `Tinggi = 0.0000` pada evaluasi `n = 7.500`).
-- Skor *softmax* mentah belum melalui kalibrasi probabilitas.
-
-**Rekomendasi:**
-- Menggunakan dataset pendidikan dunia nyata dengan fitur akademik historis dan perilaku belajar yang berkorelasi jelas.
-- Menguji strategi penyeimbangan prediksi kelas dan kalibrasi probabilitas (*temperature scaling* / *Platt scaling*).
-- Melakukan validasi eksternal lintas sekolah/periode sambil tetap mempertahankan **LSTM** dan **BERT** untuk pengembangan lanjutan.
-
----
-
-## Status Proyek (Phase 2–9)
-
-| Phase | Ringkasan | Status |
-|---|---|:---:|
-| **Phase 2–6** | Pembangunan aplikasi multipage EduPredict AI, integrasi BERT & XAI, dan halaman **Data Signal Audit** (`8` halaman Streamlit) | Selesai |
-| **Phase 7A** | *Missing Value Preprocessing & Impact Analysis* (`50.000` baris, `most_frequent` vs `Unknown`, 5-Fold CV) | Selesai |
-| **Phase 7B** | *Target Predictability & Dataset Structure Investigation* (verifikasi tertile, Pearson/Spearman, regresi & klasifikasi, KS & *permutation test*) | Selesai |
-| **Phase 8** | *Lightweight Advanced Model Optimization* (Logistic Regression, Random Forest, CatBoost vs BERT pada Skenario A, B, C) | Selesai |
-| **Phase 9** | *Model Preservation, Validation & Optimization*: **LSTM Ready**, **BERT Ready**, unit test **9/9 lulus**, `compileall` bersih, `AppTest` **8/8 halaman lulus**, XAI tervalidasi untuk kedua model, tanpa training ulang, serta artefak & dataset asli tidak diubah | Selesai |
-
----
-
-## Penulis
-
-**Vinito Adrian Prakoso**  
-Informatika  
-Fakultas Teknik  
-Universitas Muhammadiyah Malang  
-
-Repository: https://github.com/Prakosoadrian/UAP_ML

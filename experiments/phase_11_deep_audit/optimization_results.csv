@@ -1,7 +1,0 @@
-scenario,config,accuracy,precision_macro,recall_macro,f1_macro,recall_rendah,recall_sedang,recall_tinggi,single_class_collapse,log_loss,brier_score
-scenario_A_demographic,lstm_p11_u32_d01_lr3e4_cw,0.3321,0.220031,0.332133,0.209376,0.0,0.090309,0.906091,False,1.098659,0.666698
-scenario_A_demographic,lstm_p11_u16_d01_lr1e3_noes,0.3343,0.221573,0.334333,0.22518,0.0,0.135614,0.867387,False,1.098685,0.666715
-scenario_A_demographic,lstm_p11_u64_d02_lr5e4_ls005,0.3323,0.220082,0.332333,0.186003,0.0,0.035404,0.961596,False,1.098721,0.66674
-scenario_B_early_academic,lstm_p11_u32_d01_lr3e4_cw,0.3387,0.225269,0.335784,0.263837,0.0,0.351716,0.655637,False,1.098515,0.666601
-scenario_B_early_academic,lstm_p11_u16_d01_lr1e3_noes,0.3366,0.321431,0.332692,0.256301,0.003011,0.279105,0.715959,False,1.098538,0.666617
-scenario_B_early_academic,lstm_p11_u64_d02_lr5e4_ls005,0.3387,0.225269,0.335784,0.263837,0.0,0.351716,0.655637,False,1.098549,0.666623

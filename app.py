@@ -1,32 +1,76 @@
-"""EduPredict AI — Streamlit Multipage Application Entrypoint."""
-
-from __future__ import annotations
-
+import json
+from pathlib import Path
+import pandas as pd
 import streamlit as st
+import torch
+from core import *
 
-from src.config import BRAND_NAME, BRAND_TAGLINE
-from src.ui import apply_design_system, render_sidebar_brand
+st.set_page_config(page_title="Analitik Prestasi Siswa", layout="wide")
 
-st.set_page_config(
-    page_title=f"{BRAND_NAME} — {BRAND_TAGLINE}",
-    page_icon="E",
-    layout="wide",
-    initial_sidebar_state="expanded",
-)
+@st.cache_resource(show_spinner="Memuat model...")
+def load():
+    model = BertLSTM()
+    model.load_state_dict(torch.load("model.pt", map_location="cpu"), strict=False)
+    return model.eval(), tokenizer()
 
-apply_design_system()
-render_sidebar_brand()
+st.title("Analitik Prestasi Akademik Siswa")
+st.caption("Klasifikasi tingkat prestasi akademik siswa menggunakan BERT dan LSTM")
+if not Path("model.pt").exists() or not Path("metrics.json").exists():
+    st.error("model.pt atau metrics.json belum ada. Jalankan train.py terlebih dahulu.")
+    st.stop()
+metrics = json.loads(Path("metrics.json").read_text())
+model, tok = load()
+single, batch, perf = st.tabs(["Prediksi siswa", "Prediksi massal", "Kinerja model"])
 
-pages = [
-    st.Page("pages/1_Overview.py", title="Overview", icon=":material/dashboard:", default=True),
-    st.Page("pages/2_Student_Prediction.py", title="Student Prediction", icon=":material/analytics:"),
-    st.Page("pages/3_Model_Comparison.py", title="Model Comparison", icon=":material/compare_arrows:"),
-    st.Page("pages/4_Explainable_AI.py", title="Explainable AI", icon=":material/psychology:"),
-    st.Page("pages/5_Dataset_Explorer.py", title="Dataset Explorer", icon=":material/table_view:"),
-    st.Page("pages/6_Model_Information.py", title="Model Information", icon=":material/info:"),
-    st.Page("pages/7_About_EduPredict.py", title="About EduPredict", icon=":material/menu_book:"),
-    st.Page("pages/8_Data_Signal_Audit.py", title="Data Signal Audit", icon=":material/fact_check:"),
-]
+with single, st.form("siswa"):
+    degrees = ["High School", "Bachelor", "Master", "PhD", "Unknown"]
+    show = lambda x: "Tidak diketahui" if x == "Unknown" else x
+    a, b, c = st.columns(3)
+    age = a.number_input("Usia", 14, 18, 16)
+    year = b.selectbox("Tingkat kelas", ["Year 9", "Year 10", "Year 11", "Year 12"])
+    program = c.selectbox("Jenis pendidikan", ["IB", "IGCSE", "Thanweya"])
+    father = a.selectbox("Pendidikan ayah", degrees, format_func=show)
+    mother = b.selectbox("Pendidikan ibu", degrees, format_func=show)
+    st.subheader("Nilai mata pelajaran")
+    cols = st.columns(4)
+    scores = [cols[i % 4].number_input(f"Mata pelajaran {i+1}", 0.0, 100.0, 75.0) for i in range(7)]
+    if st.form_submit_button("Klasifikasikan", type="primary"):
+        row = dict(zip(PROFILE + FEATURES, [age, year, father, mother, program] + scores))
+        prob = predict(model, tok, pd.DataFrame([row]))[0]
+        st.metric("Perkiraan tingkat prestasi", LABELS[prob.argmax()])
+        for name, p in zip(LABELS, prob):
+            st.progress(float(p), text=f"{name}: {p:.1%}")
 
-navigation = st.navigation(pages)
-navigation.run()
+with batch:
+    file = st.file_uploader("Unggah CSV (format kolom sama dengan dataset, maks. 1.000 baris)", type="csv")
+    if file:
+        try:
+            raw = pd.read_csv(file)
+            data = clean(raw.head(1000))
+            if data.empty:
+                raise ValueError("Tidak ada baris yang valid.")
+            with st.spinner("Memproses..."):
+                prob = predict(model, tok, data)
+            data["Prediksi"] = [LABELS[i] for i in prob.argmax(1)]
+            data["Keyakinan"] = prob.max(1).round(3)
+            st.write(f"{len(data)} dari {len(raw)} baris diproses.")
+            st.bar_chart(data["Prediksi"].value_counts())
+            st.dataframe(data, hide_index=True)
+            st.download_button("Unduh hasil", data.to_csv(index=False), "hasil_prediksi.csv")
+        except ValueError as e:
+            st.error(str(e))
+
+with perf:
+    a, b, c = st.columns(3)
+    a.metric("Akurasi uji", f"{metrics['accuracy']:.1%}")
+    b.metric("F1 makro", f"{metrics['f1']:.1%}")
+    c.metric("Akurasi pembanding (regresi logistik)", f"{metrics['baseline_accuracy']:.1%}")
+    low, high = metrics["thresholds"]
+    st.write(f"Label dari rata-rata 10 mata pelajaran: Rendah ≤ {low:.2f}, Sedang ≤ {high:.2f}, "
+             "Tinggi di atasnya. Model hanya menerima 7 nilai pertama dan profil siswa.")
+    st.subheader("Laporan per kelas")
+    st.dataframe(pd.DataFrame(metrics["report"]).T.loc[LABELS].round(3))
+    st.subheader("Confusion matrix (baris: aktual, kolom: prediksi)")
+    st.dataframe(pd.DataFrame(metrics["confusion"], index=LABELS, columns=LABELS))
+    st.subheader("Riwayat pelatihan")
+    st.line_chart(pd.DataFrame(metrics["history"]).set_index("epoch"))

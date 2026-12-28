@@ -1,6 +1,0 @@
-scenario,classification_type,model,n_eval,accuracy,precision_macro,recall_macro,f1_macro,log_loss,brier_score,roc_auc_ovr_macro,ece_10bin
-scenario_A_demographic,valid_prediction,Dummy_Stratified (Baseline),10000,0.3317,0.331751,0.3317,0.331699,10.771724,1.3366,0.499184,0.6683
-scenario_A_demographic,valid_prediction,Optimized_LSTM (lstm_c1_u32_d02_lr1e3),10000,0.3334,0.111133,0.333333,0.166692,1.098617,0.66667,0.497693,0.000656
-scenario_A_demographic,valid_prediction,Optimized_BERT (bert_c2_lr1e5_bs16_ep2),240,0.3375,0.224319,0.3375,0.262429,1.098573,0.66664,0.512799,0.001389
-scenario_A_demographic,official_saved_artifact,Original_LSTM (metrics.json),7500,0.3374,0.229707,0.337351,0.238874,,,,
-scenario_A_demographic,official_saved_artifact,Original_BERT (metrics.json),7500,0.3293,0.219048,0.329333,0.255951,,,,

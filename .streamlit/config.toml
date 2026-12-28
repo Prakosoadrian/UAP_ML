@@ -1,14 +1,6 @@
 [theme]
-primaryColor = "#3575C9"
-backgroundColor = "#F7F9FC"
-secondaryBackgroundColor = "#FFFFFF"
-textColor = "#263445"
-font = "sans serif"
-
-[server]
-headless = true
-enableXsrfProtection = true
-maxUploadSize = 200
-
-[browser]
-gatherUsageStats = false
+base="light"
+primaryColor="#14507A"
+backgroundColor="#FFFFFF"
+secondaryBackgroundColor="#F1F4F7"
+textColor="#17222D"

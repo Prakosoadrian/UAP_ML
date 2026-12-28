@@ -1,4 +1,0 @@
-scenario,classification_type,model,n_eval,accuracy,precision_macro,recall_macro,f1_macro,log_loss,brier_score,roc_auc_ovr_macro,ece_10bin
-scenario_C_full_academic,target-derived classification,Dummy_Stratified (Baseline),10000,0.3317,0.331751,0.3317,0.331699,10.771724,1.3366,0.499184,0.6683
-scenario_C_full_academic,target-derived classification,Optimized_LSTM (lstm_c2_u64_d03_lr1e3_cw),10000,0.9591,0.959526,0.959097,0.959031,0.096424,0.059555,0.997429,0.012733
-scenario_C_full_academic,target-derived classification,Optimized_BERT (bert_c1_lr2e5_bs16_ep2),240,0.333333,0.111111,0.333333,0.166667,1.098185,0.666371,0.735599,0.008899

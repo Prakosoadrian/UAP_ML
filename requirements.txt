@@ -1,26 +1,5 @@
-# EduPredict AI — Runtime Dependencies (CPU-Only for Streamlit Community Cloud)
-# Note: Artifacts were trained with scikit-learn 1.6.1, Keras 3.15.1, and Transformers 5.x.
-# Using PyTorch CPU-only index prevents downloading ~2.5+ GB of unused NVIDIA/CUDA libraries.
-
---extra-index-url https://download.pytorch.org/whl/cpu
-
-streamlit>=1.38.0
-pandas>=2.2.0
-numpy>=1.26.0,<3.0
-plotly>=5.22.0
-joblib>=1.4.0
-scikit-learn==1.6.1
-
-# BERT inference (PyTorch CPU-only + Hugging Face)
-torch==2.10.0+cpu
-transformers>=4.45.0
-safetensors>=0.4.3
-huggingface-hub>=0.25.0
-
-# LSTM inference via Keras 3 + PyTorch CPU backend (~5 MB total, no TensorFlow required)
-keras>=3.5.0
-h5py>=3.10.0
-
-# Optional Explainable AI packages
-# lime>=0.2.0.1
-# shap>=0.46.0
+streamlit
+pandas
+torch
+transformers
+scikit-learn
