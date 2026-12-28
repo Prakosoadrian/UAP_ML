@@ -1,0 +1,111 @@
+{
+  "labels": [
+    "Rendah",
+    "Sedang",
+    "Tinggi"
+  ],
+  "matrices": {
+    "A_MostFrequent_InPipeline__Dummy_Stratified": [
+      [
+        5507,
+        5713,
+        5447
+      ],
+      [
+        5379,
+        5643,
+        5644
+      ],
+      [
+        5394,
+        5649,
+        5624
+      ]
+    ],
+    "A_MostFrequent_InPipeline__LogisticRegression": [
+      [
+        5851,
+        5192,
+        5624
+      ],
+      [
+        5718,
+        5211,
+        5737
+      ],
+      [
+        5747,
+        5234,
+        5686
+      ]
+    ],
+    "A_MostFrequent_InPipeline__HistGradientBoosting": [
+      [
+        5076,
+        5358,
+        6233
+      ],
+      [
+        5086,
+        5363,
+        6217
+      ],
+      [
+        5067,
+        5356,
+        6244
+      ]
+    ],
+    "B_Unknown_Category__Dummy_Stratified": [
+      [
+        5507,
+        5713,
+        5447
+      ],
+      [
+        5379,
+        5643,
+        5644
+      ],
+      [
+        5394,
+        5649,
+        5624
+      ]
+    ],
+    "B_Unknown_Category__LogisticRegression": [
+      [
+        5805,
+        5297,
+        5565
+      ],
+      [
+        5709,
+        5391,
+        5566
+      ],
+      [
+        5681,
+        5419,
+        5567
+      ]
+    ],
+    "B_Unknown_Category__HistGradientBoosting": [
+      [
+        5314,
+        5353,
+        6000
+      ],
+      [
+        5169,
+        5332,
+        6165
+      ],
+      [
+        5139,
+        5484,
+        6044
+      ]
+    ]
+  }
+}

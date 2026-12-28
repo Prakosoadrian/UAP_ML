@@ -1,0 +1,24 @@
+# EduPredict AI — Runtime Dependencies
+# Note: Artifacts were trained with scikit-learn 1.6.1, Keras 3.15.1, and Transformers 5.x.
+# Install in a clean virtual environment for production/Streamlit Community Cloud.
+
+streamlit>=1.38.0
+pandas>=2.2.0
+numpy>=1.26.0
+plotly>=5.22.0
+joblib>=1.4.0
+scikit-learn==1.6.1
+
+# BERT inference (PyTorch + Hugging Face)
+torch>=2.2.0
+transformers>=4.45.0
+safetensors>=0.4.3
+huggingface-hub>=0.25.0
+
+# LSTM inference via Keras 3 + PyTorch backend (lightweight, no TensorFlow required)
+keras>=3.5.0
+h5py>=3.10.0
+
+# Optional Explainable AI packages
+# lime>=0.2.0.1
+# shap>=0.46.0

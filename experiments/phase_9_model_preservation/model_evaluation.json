@@ -1,0 +1,123 @@
+{
+  "official_saved_metrics": {
+    "LSTM": {
+      "accuracy": 0.3374,
+      "precision_macro": 0.2297067389758284,
+      "recall_macro": 0.3373507116758467,
+      "f1_macro": 0.23887430220040196
+    },
+    "BERT": {
+      "accuracy": 0.3293,
+      "precision_macro": 0.21904780204816046,
+      "recall_macro": 0.3293329332933293,
+      "f1_macro": 0.2559508962719079
+    },
+    "best_model_by_macro_f1": "BERT"
+  },
+  "split_protocol": "Stratified 70% train / 15% validation / 15% test (seed=42, test n=7,500)",
+  "live_evaluation": {
+    "LSTM": {
+      "n_samples": 7500,
+      "source": "local (torch, exact_params_fallback)",
+      "accuracy": 0.3384,
+      "precision_macro": 0.227808,
+      "recall_macro": 0.3384,
+      "f1_macro": 0.237361,
+      "per_class_recall": {
+        "Rendah": 0.1732,
+        "Sedang": 0.842,
+        "Tinggi": 0.0
+      },
+      "confusion_matrix": [
+        [
+          433,
+          2067,
+          0
+        ],
+        [
+          395,
+          2105,
+          0
+        ],
+        [
+          421,
+          2079,
+          0
+        ]
+      ],
+      "classification_report": {
+        "Rendah": {
+          "precision": 0.3466773418734988,
+          "recall": 0.1732,
+          "f1-score": 0.23099493198186183,
+          "support": 2500.0
+        },
+        "Sedang": {
+          "precision": 0.3367461206207007,
+          "recall": 0.842,
+          "f1-score": 0.48108787567135186,
+          "support": 2500.0
+        },
+        "Tinggi": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 2500.0
+        },
+        "accuracy": 0.3384,
+        "macro avg": {
+          "precision": 0.22780782083139983,
+          "recall": 0.3384,
+          "f1-score": 0.23736093588440457,
+          "support": 7500.0
+        },
+        "weighted avg": {
+          "precision": 0.22780782083139983,
+          "recall": 0.3384,
+          "f1-score": 0.23736093588440457,
+          "support": 7500.0
+        }
+      },
+      "prob_summary": {
+        "mean_max_prob": 0.33395,
+        "min_prob": 0.332663,
+        "max_prob": 0.334615
+      }
+    },
+    "BERT_sanity_subset_150": {
+      "n_samples": 150,
+      "note": "Lightweight CPU sanity check (NOT a replacement for official full test metrics in metrics.json).",
+      "accuracy": 0.36,
+      "precision_macro": 0.244213,
+      "recall_macro": 0.36,
+      "f1_macro": 0.2853,
+      "per_class_recall": {
+        "Rendah": 0.66,
+        "Sedang": 0.0,
+        "Tinggi": 0.42
+      },
+      "confusion_matrix": [
+        [
+          33,
+          0,
+          17
+        ],
+        [
+          34,
+          0,
+          16
+        ],
+        [
+          29,
+          0,
+          21
+        ]
+      ],
+      "prob_summary": {
+        "mean_max_prob": 0.334568,
+        "min_prob": 0.331569,
+        "max_prob": 0.335031
+      }
+    }
+  }
+}

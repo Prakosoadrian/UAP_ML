@@ -1,0 +1,342 @@
+{
+  "scenario": "scenario_B_early_academic",
+  "title": "Scenario B \u2014 Early Academic (5 Demo + Subject_1..5 -> target_6_10, NO overlap)",
+  "classification_type": "valid_prediction",
+  "threshold_method": "train-derived quantile tertiles (computed on dev/train fold only)",
+  "dummy_baseline": {
+    "n_samples": 10000,
+    "accuracy": 0.3391,
+    "precision_macro": 0.339141,
+    "recall_macro": 0.339101,
+    "f1_macro": 0.339049,
+    "per_class_precision": {
+      "Rendah": 0.337838,
+      "Sedang": 0.330197,
+      "Tinggi": 0.349387
+    },
+    "per_class_recall": {
+      "Rendah": 0.331226,
+      "Sedang": 0.344056,
+      "Tinggi": 0.34202
+    },
+    "per_class_f1": {
+      "Rendah": 0.334499,
+      "Sedang": 0.336984,
+      "Tinggi": 0.345664
+    },
+    "roc_auc_ovr_macro": 0.503808,
+    "log_loss": 10.65245,
+    "brier_score": 1.3218,
+    "mean_max_prob": 1.0,
+    "ece_10bin": 0.6609,
+    "confusion_matrix": [
+      [
+        1100,
+        1121,
+        1100
+      ],
+      [
+        1066,
+        1123,
+        1075
+      ],
+      [
+        1090,
+        1157,
+        1168
+      ]
+    ],
+    "classification_report": {
+      "Rendah": {
+        "precision": 0.33783783783783783,
+        "recall": 0.331225534477567,
+        "f1-score": 0.33449901170746543,
+        "support": 3321.0
+      },
+      "Sedang": {
+        "precision": 0.3301970008820935,
+        "recall": 0.3440563725490196,
+        "f1-score": 0.3369842460615154,
+        "support": 3264.0
+      },
+      "Tinggi": {
+        "precision": 0.34938677834280585,
+        "recall": 0.3420204978038067,
+        "f1-score": 0.34566439775081387,
+        "support": 3415.0
+      },
+      "accuracy": 0.3391,
+      "macro avg": {
+        "precision": 0.33914053902091235,
+        "recall": 0.33910080161013106,
+        "f1-score": 0.33904921850659825,
+        "support": 10000.0
+      },
+      "weighted avg": {
+        "precision": 0.3392878318379295,
+        "recall": 0.3391,
+        "f1-score": 0.33912317153443083,
+        "support": 10000.0
+      }
+    }
+  },
+  "optimized_lstm": {
+    "best_config": "lstm_c3_u32_d03_lr1e4",
+    "best_params": {
+      "name": "lstm_c3_u32_d03_lr1e4",
+      "units": 32,
+      "dropout": 0.3,
+      "lr": 0.0001,
+      "batch_size": 32,
+      "cw": false
+    },
+    "epochs_run": 4,
+    "train_seconds_final": 123.39,
+    "cv_trials": [
+      {
+        "config": "lstm_c1_u32_d02_lr1e3",
+        "params": {
+          "name": "lstm_c1_u32_d02_lr1e3",
+          "units": 32,
+          "dropout": 0.2,
+          "lr": 0.001,
+          "batch_size": 64,
+          "cw": false
+        },
+        "cv_accuracy_mean": 0.334267,
+        "cv_accuracy_std": 0.00068,
+        "cv_f1_macro_mean": 0.232471,
+        "cv_f1_macro_std": 0.048991
+      },
+      {
+        "config": "lstm_c2_u64_d03_lr1e3_cw",
+        "params": {
+          "name": "lstm_c2_u64_d03_lr1e3_cw",
+          "units": 64,
+          "dropout": 0.3,
+          "lr": 0.001,
+          "batch_size": 64,
+          "cw": true
+        },
+        "cv_accuracy_mean": 0.327867,
+        "cv_accuracy_std": 0.004177,
+        "cv_f1_macro_mean": 0.234284,
+        "cv_f1_macro_std": 0.064938
+      },
+      {
+        "config": "lstm_c3_u32_d03_lr1e4",
+        "params": {
+          "name": "lstm_c3_u32_d03_lr1e4",
+          "units": 32,
+          "dropout": 0.3,
+          "lr": 0.0001,
+          "batch_size": 32,
+          "cw": false
+        },
+        "cv_accuracy_mean": 0.3342,
+        "cv_accuracy_std": 0.007789,
+        "cv_f1_macro_mean": 0.242258,
+        "cv_f1_macro_std": 0.056886
+      }
+    ],
+    "thresholds_train_derived": {
+      "q33": 71.99190115610449,
+      "q67": 77.5814903055556
+    },
+    "test_metrics": {
+      "n_samples": 10000,
+      "accuracy": 0.3415,
+      "precision_macro": 0.113833,
+      "recall_macro": 0.333333,
+      "f1_macro": 0.169711,
+      "per_class_precision": {
+        "Rendah": 0.0,
+        "Sedang": 0.0,
+        "Tinggi": 0.3415
+      },
+      "per_class_recall": {
+        "Rendah": 0.0,
+        "Sedang": 0.0,
+        "Tinggi": 1.0
+      },
+      "per_class_f1": {
+        "Rendah": 0.0,
+        "Sedang": 0.0,
+        "Tinggi": 0.509132
+      },
+      "roc_auc_ovr_macro": 0.499824,
+      "log_loss": 1.098575,
+      "brier_score": 0.666642,
+      "mean_max_prob": 0.335165,
+      "ece_10bin": 0.006335,
+      "confusion_matrix": [
+        [
+          0,
+          0,
+          3321
+        ],
+        [
+          0,
+          0,
+          3264
+        ],
+        [
+          0,
+          0,
+          3415
+        ]
+      ],
+      "classification_report": {
+        "Rendah": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 3321.0
+        },
+        "Sedang": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 3264.0
+        },
+        "Tinggi": {
+          "precision": 0.3415,
+          "recall": 1.0,
+          "f1-score": 0.5091315691390235,
+          "support": 3415.0
+        },
+        "accuracy": 0.3415,
+        "macro avg": {
+          "precision": 0.11383333333333334,
+          "recall": 0.3333333333333333,
+          "f1-score": 0.16971052304634116,
+          "support": 10000.0
+        },
+        "weighted avg": {
+          "precision": 0.11662225000000001,
+          "recall": 0.3415,
+          "f1-score": 0.1738684308609765,
+          "support": 10000.0
+        }
+      }
+    }
+  },
+  "optimized_bert": {
+    "best_config": "bert_c1_lr2e5_bs16_ep2",
+    "best_params": {
+      "name": "bert_c1_lr2e5_bs16_ep2",
+      "lr": 2e-05,
+      "batch_size": 16,
+      "epochs": 2
+    },
+    "cpu_budget_note": "Fine-tuned on 320 stratified train rows, validated on 120, evaluated on 240 untouched test rows (CPU-only machine, no CUDA).",
+    "saved_checkpoint": "experiments\\phase_10_optimization\\optimized_models\\bert",
+    "trials": [
+      {
+        "config": "bert_c1_lr2e5_bs16_ep2",
+        "params": {
+          "name": "bert_c1_lr2e5_bs16_ep2",
+          "lr": 2e-05,
+          "batch_size": 16,
+          "epochs": 2
+        },
+        "val_accuracy": 0.3,
+        "val_f1_macro": 0.227556,
+        "train_seconds": 226.43
+      },
+      {
+        "config": "bert_c2_lr1e5_bs16_ep2",
+        "params": {
+          "name": "bert_c2_lr1e5_bs16_ep2",
+          "lr": 1e-05,
+          "batch_size": 16,
+          "epochs": 2
+        },
+        "val_accuracy": 0.3,
+        "val_f1_macro": 0.227556,
+        "train_seconds": 224.54
+      }
+    ],
+    "thresholds_train_derived": {
+      "q33": 71.99190115610449,
+      "q67": 77.5814903055556
+    },
+    "test_metrics": {
+      "n_samples": 240,
+      "accuracy": 0.345833,
+      "precision_macro": 0.232015,
+      "recall_macro": 0.348864,
+      "f1_macro": 0.269359,
+      "per_class_precision": {
+        "Rendah": 0.0,
+        "Sedang": 0.341615,
+        "Tinggi": 0.35443
+      },
+      "per_class_recall": {
+        "Rendah": 0.0,
+        "Sedang": 0.705128,
+        "Tinggi": 0.341463
+      },
+      "per_class_f1": {
+        "Rendah": 0.0,
+        "Sedang": 0.460251,
+        "Tinggi": 0.347826
+      },
+      "roc_auc_ovr_macro": 0.54078,
+      "log_loss": 1.098686,
+      "brier_score": 0.666711,
+      "mean_max_prob": 0.33951,
+      "ece_10bin": 0.006323,
+      "confusion_matrix": [
+        [
+          0,
+          52,
+          28
+        ],
+        [
+          0,
+          55,
+          23
+        ],
+        [
+          0,
+          54,
+          28
+        ]
+      ],
+      "classification_report": {
+        "Rendah": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 80.0
+        },
+        "Sedang": {
+          "precision": 0.3416149068322981,
+          "recall": 0.7051282051282052,
+          "f1-score": 0.4602510460251046,
+          "support": 78.0
+        },
+        "Tinggi": {
+          "precision": 0.35443037974683544,
+          "recall": 0.34146341463414637,
+          "f1-score": 0.34782608695652173,
+          "support": 82.0
+        },
+        "accuracy": 0.3458333333333333,
+        "macro avg": {
+          "precision": 0.23201509552637786,
+          "recall": 0.34886387325411716,
+          "f1-score": 0.26935904432720875,
+          "support": 240.0
+        },
+        "weighted avg": {
+          "precision": 0.23212189113399898,
+          "recall": 0.3458333333333334,
+          "f1-score": 0.2684221696683039,
+          "support": 240.0
+        }
+      }
+    }
+  }
+}

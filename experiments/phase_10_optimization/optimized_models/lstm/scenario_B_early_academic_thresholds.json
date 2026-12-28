@@ -1,0 +1,16 @@
+{
+  "q33": 71.99190115610449,
+  "q67": 77.5814903055556,
+  "feature_columns": [
+    "Student Age",
+    "Subject_1",
+    "Subject_2",
+    "Subject_3",
+    "Subject_4",
+    "Subject_5",
+    "Student year",
+    "Father Degree",
+    "Mother Degree",
+    "Education Type"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "LSTM": {
+    "accuracy": 0.3374,
+    "precision_macro": 0.2297067389758284,
+    "recall_macro": 0.3373507116758467,
+    "f1_macro": 0.23887430220040196
+  },
+  "BERT": {
+    "accuracy": 0.3293,
+    "precision_macro": 0.21904780204816046,
+    "recall_macro": 0.3293329332933293,
+    "f1_macro": 0.2559508962719079
+  },
+  "best_model_by_macro_f1": "BERT"
+}

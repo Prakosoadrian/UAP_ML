@@ -1,0 +1,178 @@
+{
+  "target_analysis": {
+    "formula_target_all": "pd.qcut(df[Subject_1..10].mean(axis=1).rank(method='first'), q=3, labels=[0,1,2])",
+    "avg_all_stats": {
+      "mean": 74.7053,
+      "std": 4.5568,
+      "min": 56.8238,
+      "q33": 72.779,
+      "median": 74.7664,
+      "q67": 76.7229,
+      "max": 91.5483,
+      "skewness": -0.0729,
+      "kurtosis_excess": -0.0407
+    },
+    "avg_6_10_tertiles": {
+      "q33": 71.995,
+      "q67": 77.6071
+    },
+    "target_all_class_ranges": {
+      "0": {
+        "count": 16667,
+        "min_avg_all": 56.8238,
+        "max_avg_all": 72.7789
+      },
+      "1": {
+        "count": 16666,
+        "min_avg_all": 72.7792,
+        "max_avg_all": 76.7227
+      },
+      "2": {
+        "count": 16667,
+        "min_avg_all": 76.723,
+        "max_avg_all": 91.5483
+      }
+    },
+    "monotonic_ordering_valid": true
+  },
+  "subject_analysis": {
+    "pearson_max_abs_offdiag": 0.01227,
+    "pearson_mean_abs_offdiag": 0.00348,
+    "spearman_max_abs_offdiag": 0.0122,
+    "spearman_mean_abs_offdiag": 0.00343,
+    "mutual_info_subj1_5_vs_avg_6_10": {
+      "Subject_1": 0.004195,
+      "Subject_2": 0.004107,
+      "Subject_3": 0.0,
+      "Subject_4": 0.00338,
+      "Subject_5": 0.0028
+    },
+    "ks_test_subject1_vs_clipped_N75_15": {
+      "ks_statistic": 0.0469,
+      "p_value": 0.0,
+      "note": "High p-value / tiny KS statistic indicates Subject_1 is statistically consistent with independent draws from N(75, 15) clipped to [20, 100]."
+    },
+    "per_subject_forensics": {
+      "Subject_1": {
+        "mean": 74.7309,
+        "std": 14.345,
+        "skew": -0.2205,
+        "kurtosis_excess": -0.3615,
+        "unique_values": 47652,
+        "pct_exact_20": 0.01,
+        "pct_exact_100": 4.69
+      },
+      "Subject_2": {
+        "mean": 74.6971,
+        "std": 14.3675,
+        "skew": -0.2143,
+        "kurtosis_excess": -0.354,
+        "unique_values": 47591,
+        "pct_exact_20": 0.01,
+        "pct_exact_100": 4.812
+      },
+      "Subject_3": {
+        "mean": 74.6582,
+        "std": 14.3304,
+        "skew": -0.2094,
+        "kurtosis_excess": -0.366,
+        "unique_values": 47638,
+        "pct_exact_20": 0.004,
+        "pct_exact_100": 4.724
+      },
+      "Subject_4": {
+        "mean": 74.7897,
+        "std": 14.3665,
+        "skew": -0.2313,
+        "kurtosis_excess": -0.3257,
+        "unique_values": 47586,
+        "pct_exact_20": 0.02,
+        "pct_exact_100": 4.812
+      },
+      "Subject_5": {
+        "mean": 74.6107,
+        "std": 14.3269,
+        "skew": -0.2186,
+        "kurtosis_excess": -0.3443,
+        "unique_values": 47613,
+        "pct_exact_20": 0.012,
+        "pct_exact_100": 4.766
+      },
+      "Subject_6": {
+        "mean": 74.7414,
+        "std": 14.4084,
+        "skew": -0.2312,
+        "kurtosis_excess": -0.3338,
+        "unique_values": 47574,
+        "pct_exact_20": 0.012,
+        "pct_exact_100": 4.844
+      },
+      "Subject_7": {
+        "mean": 74.6907,
+        "std": 14.3484,
+        "skew": -0.2307,
+        "kurtosis_excess": -0.3145,
+        "unique_values": 47637,
+        "pct_exact_20": 0.02,
+        "pct_exact_100": 4.71
+      },
+      "Subject_8": {
+        "mean": 74.7345,
+        "std": 14.3738,
+        "skew": -0.229,
+        "kurtosis_excess": -0.3233,
+        "unique_values": 47577,
+        "pct_exact_20": 0.016,
+        "pct_exact_100": 4.834
+      },
+      "Subject_9": {
+        "mean": 74.7103,
+        "std": 14.3551,
+        "skew": -0.225,
+        "kurtosis_excess": -0.3522,
+        "unique_values": 47676,
+        "pct_exact_20": 0.006,
+        "pct_exact_100": 4.646
+      },
+      "Subject_10": {
+        "mean": 74.6896,
+        "std": 14.3652,
+        "skew": -0.2189,
+        "kurtosis_excess": -0.3582,
+        "unique_values": 47595,
+        "pct_exact_20": 0.004,
+        "pct_exact_100": 4.81
+      }
+    }
+  },
+  "permutation_tests": {
+    "Set_A_Demo_Classification": {
+      "model": "LogisticRegression",
+      "metric": "accuracy",
+      "sample_size": 10000,
+      "n_permutations": 100,
+      "observed_score": 0.3333,
+      "p_value": 0.5842,
+      "significant_at_0_05": false
+    },
+    "Set_C_Demo_Plus_Subj1_5_Regression": {
+      "model": "Ridge",
+      "metric": "r2",
+      "sample_size": 10000,
+      "n_permutations": 100,
+      "observed_score": -0.002409,
+      "p_value": 0.297,
+      "significant_at_0_05": false
+    },
+    "limitation": "Permutation tests run on a random 10,000-row subset with 100 permutations (minimum achievable p-value = 1/101 \u2248 0.0099)."
+  },
+  "data_quality": {
+    "rows": 50000,
+    "exact_duplicate_rows": 0,
+    "duplicate_feature_rows_demo_only": 48500,
+    "duplicate_subject_rows_all10": 0,
+    "unique_student_names": 40111,
+    "avg_pct_clipped_at_20": 0.011,
+    "avg_pct_clipped_at_100": 4.765
+  }
+}

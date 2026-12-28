@@ -1,0 +1,84 @@
+{
+  "lstm_audit": {
+    "n_samples": 10000,
+    "accuracy": 0.3334,
+    "precision_macro": 0.111133,
+    "recall_macro": 0.333333,
+    "f1_macro": 0.166692,
+    "per_class_recall": {
+      "Rendah": 1.0,
+      "Sedang": 0.0,
+      "Tinggi": 0.0
+    },
+    "predicted_class_counts": {
+      "Rendah": 10000,
+      "Sedang": 0,
+      "Tinggi": 0
+    },
+    "single_class_collapse": true,
+    "log_loss": 1.098617,
+    "brier_score": 0.66667,
+    "probability_stats": {
+      "Rendah": {
+        "mean": 0.334056,
+        "std": 9.8e-05,
+        "min": 0.333866,
+        "max": 0.334302
+      },
+      "Sedang": {
+        "mean": 0.332816,
+        "std": 0.000297,
+        "min": 0.332221,
+        "max": 0.3333
+      },
+      "Tinggi": {
+        "mean": 0.333128,
+        "std": 0.000291,
+        "min": 0.332764,
+        "max": 0.333635
+      }
+    },
+    "confusion_matrix": [
+      [
+        3334,
+        0,
+        0
+      ],
+      [
+        3333,
+        0,
+        0
+      ],
+      [
+        3333,
+        0,
+        0
+      ]
+    ],
+    "thresholds": {
+      "q33": 72.77922880195696,
+      "q67": 76.72297613036535
+    },
+    "feature_columns": [
+      "Student Age",
+      "Student year",
+      "Father Degree",
+      "Mother Degree",
+      "Education Type"
+    ],
+    "input_shape": [
+      10000,
+      18,
+      1
+    ],
+    "unique_input_vectors_in_2k_dev": 1101
+  },
+  "gradient_probe": {
+    "loss_before": 1.099732,
+    "loss_epoch_1": 1.098524,
+    "loss_epoch_3": 1.096738,
+    "total_weight_l2_delta": 0.645202,
+    "weights_updated": true,
+    "n_weight_tensors": 5
+  }
+}

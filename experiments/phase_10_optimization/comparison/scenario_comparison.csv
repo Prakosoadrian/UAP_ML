@@ -1,0 +1,4 @@
+scenario,classification_type,dummy_accuracy,lstm_accuracy,lstm_f1_macro,bert_accuracy_cpu240,bert_f1_macro_cpu240
+scenario_A_demographic,valid_prediction,0.3317,0.3334,0.166692,0.3375,0.262429
+scenario_B_early_academic,valid_prediction,0.3391,0.3415,0.169711,0.345833,0.269359
+scenario_C_full_academic,target-derived classification,0.3317,0.9591,0.959031,0.333333,0.166667
